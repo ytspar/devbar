@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.19.0](https://github.com/ytspar/devbar/compare/devbar-v1.18.4...devbar-v1.19.0) (2026-12-24)
+
+
+### Features
+
+* **devbar:** add picker (menu) controls anchored to the toolbar ([#49](https://github.com/ytspar/devbar/issues/49)) ([1be5d70](https://github.com/ytspar/devbar/commit/1be5d70dd6505ad0b36ca41587b6ed7879f51ca5))
+* **devbar:** add picker controls with a devbar-drawn menu ([#49](https://github.com/ytspar/devbar/issues/49)) ([1be5d70](https://github.com/ytspar/devbar/commit/1be5d70dd6505ad0b36ca41587b6ed7879f51ca5))
+
 ## [1.18.4](https://github.com/ytspar/devbar/compare/devbar-v1.18.3...devbar-v1.18.4) (2026-10-03)
 
 

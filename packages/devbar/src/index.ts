@@ -128,6 +128,7 @@ export type {
   ConsoleLog,
   DebugConfig,
   DevBarControl,
+  DevBarControlOption,
   DevBarControlTooltip,
   GlobalDevBarOptions,
   MetaImage,

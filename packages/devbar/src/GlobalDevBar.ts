@@ -40,6 +40,7 @@ import { registerAnnotateControl } from './modules/annotate.js';
 import { suppressFrameworkDevIndicators } from './modules/frameworkDevIndicators.js';
 import { setupKeyboardShortcuts } from './modules/keyboard.js';
 import { setupBreakpointDetection, setupPerformanceMonitoring } from './modules/performance.js';
+import { closeControlMenu } from './modules/rendering/controlMenu.js';
 import { render as moduleRender } from './modules/rendering/index.js';
 import { handleScreenshot as moduleHandleScreenshot } from './modules/screenshot.js';
 import {
@@ -553,6 +554,7 @@ export class GlobalDevBar {
     consoleCapture.stop();
 
     // Remove DOM elements
+    closeControlMenu(this as DevBarState);
     if (this.container) {
       this.container.remove();
       this.container = null;

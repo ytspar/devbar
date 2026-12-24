@@ -6,6 +6,7 @@ import { BUTTON_COLORS, CSS_COLORS, withAlpha } from '../../constants.js';
 import type { DevBarControl } from '../../types.js';
 import { attachTextTooltip } from '../tooltips.js';
 import type { DevBarState, PositionStyle } from '../types.js';
+import { isControlMenuOpen, isPickerControl, wirePickerTrigger } from './controlMenu.js';
 
 /**
  * Position styles shared by both `compact` and `expanded` renderers. Both
@@ -100,7 +101,8 @@ function resolveControlTooltip(control: DevBarControl): string {
 }
 
 /**
- * Create a single custom control element (button or non-interactive badge).
+ * Create a single custom control element: a button, a non-interactive badge,
+ * or (when the control has `options`) a picker trigger that opens a menu.
  */
 export function createControlElement(
   control: DevBarControl,
@@ -108,9 +110,10 @@ export function createControlElement(
   state?: DevBarState
 ): HTMLElement {
   const color = getControlColor(control.variant, accentColor);
+  const isPicker = isPickerControl(control);
   const isActive = control.active ?? false;
-  const isDisabled = control.disabled ?? false;
-  const isInteractive = !!control.onClick;
+  const isDisabled = (control.disabled ?? false) || (isPicker && control.options?.length === 0);
+  const isInteractive = isPicker || !!control.onClick;
   const hasTooltip = !!control.tooltip;
 
   const el = document.createElement(isInteractive ? 'button' : 'span');
@@ -144,7 +147,17 @@ export function createControlElement(
     transition: isInteractive ? 'all 150ms' : 'none',
   });
 
-  el.textContent = control.label;
+  if (isPicker) {
+    // Label truncates; the chevron added by wirePickerTrigger stays visible.
+    Object.assign(el.style, { display: 'inline-flex', alignItems: 'center', gap: '4px' });
+    const labelEl = document.createElement('span');
+    labelEl.className = 'devbar-menu-trigger-label';
+    Object.assign(labelEl.style, { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0' });
+    labelEl.textContent = control.label;
+    el.appendChild(labelEl);
+  } else {
+    el.textContent = control.label;
+  }
 
   const onEnter = () => {
     el.style.backgroundColor = withAlpha(color, 13);
@@ -157,7 +170,9 @@ export function createControlElement(
     el.style.color = isActive ? color : withAlpha(color, 60);
   };
 
-  if (isInteractive) {
+  if (isPicker) {
+    wirePickerTrigger(el as HTMLButtonElement, control, accentColor, state);
+  } else if (isInteractive) {
     (el as HTMLButtonElement).disabled = isDisabled;
     if (!isDisabled) {
       el.onclick = () => control.onClick!();
@@ -169,6 +184,14 @@ export function createControlElement(
       onEnter: isInteractive && !isDisabled ? onEnter : undefined,
       onLeave: isInteractive && !isDisabled ? onLeave : undefined,
     });
+    if (isPicker) {
+      // The hover tooltip opens where the menu does; hold it while open.
+      const showTooltip = el.onmouseenter;
+      el.onmouseenter = (event) => {
+        if (isControlMenuOpen(state, control.id)) return;
+        showTooltip?.call(el, event);
+      };
+    }
   } else if (isInteractive && !isDisabled) {
     el.onmouseenter = onEnter;
     el.onmouseleave = onLeave;

@@ -670,6 +670,13 @@ export const DEVBAR_STYLES = `
   outline-offset: 3px;
   box-shadow: 0 0 0 4px var(--devbar-color-primary-glow);
 }
+/* Picker menu options sit inside a scrolling list: draw the ring inset so
+   overflow does not clip it. */
+[data-devbar-menu] [role="option"]:focus-visible {
+  outline: 2px solid var(--devbar-color-primary);
+  outline-offset: -2px;
+  box-shadow: none;
+}
 .devbar-badge {
   transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 }
@@ -699,7 +706,8 @@ export const DEVBAR_STYLES = `
   50% { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 8px rgba(16, 185, 129, 0.4); }
 }
 /* Modal scrollbars */
-[data-devbar-overlay] * {
+[data-devbar-overlay] *,
+[data-devbar-menu] {
   scrollbar-width: thin;
   scrollbar-color: var(--devbar-color-primary-glow) transparent;
 }
@@ -853,7 +861,7 @@ export const DEVBAR_STYLES = `
 /* BASE only (< 640px): fit content, centered horizontally */
 @media (max-width: 639px) {
   /* Expanded state: center and constrain width (exclude overlays and tooltips) */
-  [data-devbar]:not(.devbar-collapse):not([data-devbar-overlay]):not([data-devbar-tooltip]) {
+  [data-devbar]:not(.devbar-collapse):not([data-devbar-overlay]):not([data-devbar-tooltip]):not([data-devbar-menu]) {
     width: auto !important;
     min-width: auto !important;
     max-width: calc(100vw - 24px) !important;
@@ -934,6 +942,9 @@ export const DEVBAR_STYLES = `
     padding: 0.25rem 0.5rem !important;
     font-size: 0.5625rem !important;
     line-height: 1rem !important;
+  }
+  .devbar-menu-option {
+    min-height: 44px;
   }
   .devbar-custom-group-label {
     flex-basis: 100% !important;

@@ -378,6 +378,18 @@ GlobalDevBar.registerControl({
   active: false,
 });
 
+// A picker control: a devbar-drawn menu anchored to its trigger
+GlobalDevBar.registerControl({
+  id: "locale",
+  label: "Locale: en",
+  options: [
+    { value: "en", label: "English" },
+    { value: "de", label: "Deutsch" },
+  ],
+  value: "en",
+  onSelect: (value) => setLocale(value), // then re-register with the new value
+});
+
 // Clear all custom controls
 GlobalDevBar.clearControls();
 ```

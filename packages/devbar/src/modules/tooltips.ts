@@ -157,38 +157,51 @@ export function addTooltipInfoRow(container: HTMLElement, label: string, value: 
   container.appendChild(row);
 }
 
+/** Gap kept between a floating devbar surface and the viewport edge. */
+export const FLOATING_EDGE_PADDING_PX = 10;
+
+/**
+ * Align an already-mounted floating element (tooltip, control menu) with its
+ * anchor horizontally: anchors on the right half of the viewport right-align
+ * (the surface extends leftward), others left-align, and the result is
+ * clamped inside the viewport.
+ */
+export function alignToAnchorHorizontally(floating: HTMLElement, rect: DOMRect): void {
+  const anchorCenterX = rect.left + rect.width / 2;
+  const isRightSide = anchorCenterX > window.innerWidth / 2;
+  const floatingRect = floating.getBoundingClientRect();
+
+  if (isRightSide) {
+    // Right-align with anchor (extends leftward)
+    const rightAlignedLeft = rect.right - floatingRect.width;
+    floating.style.left = `${Math.max(FLOATING_EDGE_PADDING_PX, rightAlignedLeft)}px`;
+  } else {
+    // Left-align with anchor (extends rightward)
+    floating.style.left = `${rect.left}px`;
+
+    // Adjust if off-screen right
+    const newRect = floating.getBoundingClientRect();
+    if (newRect.right > window.innerWidth - FLOATING_EDGE_PADDING_PX) {
+      floating.style.left = `${window.innerWidth - floatingRect.width - FLOATING_EDGE_PADDING_PX}px`;
+    }
+  }
+
+  // Final check: ensure not off-screen left
+  const finalRect = floating.getBoundingClientRect();
+  if (finalRect.left < FLOATING_EDGE_PADDING_PX) {
+    floating.style.left = `${FLOATING_EDGE_PADDING_PX}px`;
+  }
+}
+
 /** Position tooltip above the anchor element, adjusting for screen edges */
 export function positionTooltip(tooltip: HTMLElement, anchor: HTMLElement): void {
   const rect = anchor.getBoundingClientRect();
-  const anchorCenterX = rect.left + rect.width / 2;
-  const isRightSide = anchorCenterX > window.innerWidth / 2;
 
   tooltip.style.bottom = `${window.innerHeight - rect.top + 8}px`;
 
   document.body.appendChild(tooltip);
 
-  const tooltipRect = tooltip.getBoundingClientRect();
-
-  if (isRightSide) {
-    // Right-align tooltip with anchor (tooltip extends leftward)
-    const rightAlignedLeft = rect.right - tooltipRect.width;
-    tooltip.style.left = `${Math.max(10, rightAlignedLeft)}px`;
-  } else {
-    // Left-align tooltip with anchor (tooltip extends rightward)
-    tooltip.style.left = `${rect.left}px`;
-
-    // Adjust if off-screen right
-    const newTooltipRect = tooltip.getBoundingClientRect();
-    if (newTooltipRect.right > window.innerWidth - 10) {
-      tooltip.style.left = `${window.innerWidth - tooltipRect.width - 10}px`;
-    }
-  }
-
-  // Final check: ensure not off-screen left
-  const finalRect = tooltip.getBoundingClientRect();
-  if (finalRect.left < 10) {
-    tooltip.style.left = '10px';
-  }
+  alignToAnchorHorizontally(tooltip, rect);
 }
 
 /** Options for composing additional hover behavior with tooltips */

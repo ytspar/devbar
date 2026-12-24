@@ -202,6 +202,53 @@ GlobalDevBar.registerControl({
 GlobalDevBar.unregisterControl('my-control');
 ```
 
+#### Picker controls
+
+Give a control `options` and it becomes a picker: the devbar renders a
+trigger button (the `label` plus a chevron) that opens a menu anchored to it.
+The menu is drawn by the devbar with its own theme, opens upward from a
+bottom toolbar (flipping and clamping to stay on screen, scrolling when
+long), and is built synchronously from the options you register, so it opens
+in the same frame with no loading.
+
+```typescript
+const variants = [
+  { value: 'ours', label: 'Ours', detail: '24 Dec' },
+  { value: 'slider', label: 'Slider-first', detail: '23 Dec' },
+];
+
+function registerPricing(value: string) {
+  GlobalDevBar.registerControl({
+    id: 'pricing-variant',
+    label: `Pricing: ${variants.find((v) => v.value === value)?.label}`,
+    menuLabel: 'Pricing variant', // accessible name for the menu
+    options: variants,
+    value,
+    onSelect: (next) => {
+      applyPricingVariant(next); // update the page in place, no reload
+      registerPricing(next); // re-register to update the trigger and menu
+    },
+  });
+}
+registerPricing('ours');
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `options` | `{ value: string; label: string; detail?: string }[]` | Menu choices; `detail` shows muted beside the label (e.g. a date) |
+| `value` | `string` | The selected option's `value` (marked with a check and `aria-selected`) |
+| `onSelect` | `(value: string) => void` | Called when the user picks an option other than `value` |
+| `menuLabel` | `string` | Accessible name for the menu; defaults to `label` |
+
+Re-registering the same `id` updates the trigger and an open menu in place
+without closing it. `onClick` is ignored for picker controls; `disabled`, or an
+empty `options` list, disables the trigger.
+
+Keyboard: Enter, Space, ArrowDown or ArrowUp on the trigger opens the menu
+with focus on the selected option; ArrowUp/ArrowDown, Home/End and type-ahead
+move; Enter or Space selects; Escape closes and returns focus to the trigger;
+Tab closes and moves on. Clicking outside closes the menu.
+
 ### Release Info Plugin
 
 Show release metadata without taking over the toolbar:

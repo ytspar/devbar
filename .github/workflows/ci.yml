@@ -1,0 +1,44 @@
+# Pull-request checks for the devbar package. Before this workflow, PRs had
+# no test job at all (release-notes-gate only runs on release-please Release
+# PRs), so a PR could only ever show a skipped check. This runs the same
+# setup as release.yml, then typecheck, build and the devbar unit suite.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  devbar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Typecheck devbar
+        run: pnpm --filter @ytspar/devbar typecheck
+
+      - name: Devbar unit tests
+        run: pnpm exec vitest run packages/devbar

@@ -143,8 +143,23 @@ export type DevBarControlTooltip = string | (() => string | null | undefined);
 /**
  * Custom control that can be registered by host applications
  */
+/** One choice in a picker control's menu. */
+export interface DevBarControlOption {
+  /** Value passed to `onSelect` and compared with the control's `value`. */
+  value: string;
+  /** Text shown for the option in the menu. */
+  label: string;
+  /** Optional secondary text (a date, a short note) shown beside the label. */
+  detail?: string;
+}
+
 export interface DevBarControl {
   id: string;
+  /**
+   * Button text. For a picker control (one with `options`) this is the
+   * trigger text; hosts usually include the current choice, e.g.
+   * `Pricing: Ours`, and re-register the control when it changes.
+   */
   label: string;
   /**
    * Optional hover tooltip text. Newlines render as separate tooltip rows.
@@ -157,4 +172,21 @@ export interface DevBarControl {
   disabled?: boolean;
   variant?: 'default' | 'warning' | 'info';
   group?: string;
+  /**
+   * Turns the control into a picker: the devbar renders a trigger button that
+   * opens a menu of these options, anchored to the trigger and drawn by the
+   * devbar itself. Options are rendered synchronously from this list, so
+   * provide them up front. `onClick` is ignored for picker controls.
+   */
+  options?: readonly DevBarControlOption[];
+  /** The currently selected option's `value` (picker controls). */
+  value?: string;
+  /**
+   * Called with the chosen option's `value` when the user picks an option
+   * other than the current `value`. Apply the change in place (no reload)
+   * and re-register the control with the new `value` and `label`.
+   */
+  onSelect?: (value: string) => void;
+  /** Accessible name for the picker's menu. Defaults to `label`. */
+  menuLabel?: string;
 }

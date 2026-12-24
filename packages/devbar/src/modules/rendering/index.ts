@@ -15,6 +15,11 @@ import { renderCollapsed } from './collapsed.js';
 import { renderGuard, setRenderGuard } from './common.js';
 import { renderCompact } from './compact.js';
 import { renderConsolePopup } from './console.js';
+import {
+  focusedPickerTriggerId,
+  reconcileControlMenu,
+  restorePickerTriggerFocus,
+} from './controlMenu.js';
 import { renderExpanded } from './expanded.js';
 import {
   renderA11yModal,
@@ -78,6 +83,9 @@ export function render(
     document.body.style.overflow = '';
   }
 
+  // Keep keyboard focus on a picker trigger across the rebuild.
+  const focusedTrigger = focusedPickerTriggerId();
+
   // Remove existing container if any
   if (state.container) {
     state.container.remove();
@@ -108,6 +116,11 @@ export function render(
   } catch (e) {
     console.error('[GlobalDevBar] Overlay render failed:', e);
   }
+
+  // Re-anchor an open picker menu to its re-rendered trigger, or close it
+  // when its control is no longer shown.
+  reconcileControlMenu(state);
+  restorePickerTriggerFocus(focusedTrigger);
 
   // Lock body scroll while a modal overlay is open
   if (state.overlayElement) {

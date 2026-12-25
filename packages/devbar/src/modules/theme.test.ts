@@ -4,7 +4,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyPhoneCollapse,
   loadCompactMode,
+  PHONE_COLLAPSE_MAX_WIDTH,
   RESPONSIVE_COMPACT_MAX_WIDTH,
   resolveCompactModeForViewport,
   setThemeMode,
@@ -228,6 +230,60 @@ describe('resolveCompactModeForViewport', () => {
     });
 
     expect(resolveCompactModeForViewport(false)).toBe(true);
+  });
+});
+
+describe('applyPhoneCollapse', () => {
+  const setWidth = (value: number) =>
+    Object.defineProperty(window, 'innerWidth', { value, configurable: true });
+
+  afterEach(() => setWidth(1024));
+
+  it('starts collapsed on a phone-width viewport', () => {
+    setWidth(390);
+    const state = createMockState({ collapsed: false });
+    applyPhoneCollapse(state);
+    expect(state.collapsed).toBe(true);
+    expect(state.phoneAutoCollapsed).toBe(true);
+  });
+
+  it('stays expanded on a wider viewport', () => {
+    setWidth(PHONE_COLLAPSE_MAX_WIDTH + 1);
+    const state = createMockState({ collapsed: false });
+    applyPhoneCollapse(state);
+    expect(state.collapsed).toBe(false);
+  });
+
+  it('keeps the bar open after the user expands it on a phone', () => {
+    setWidth(390);
+    const state = createMockState({ collapsed: false });
+    applyPhoneCollapse(state);
+    state.collapsed = false;
+    state.phoneAutoCollapsed = false;
+    setWidth(380);
+    applyPhoneCollapse(state);
+    expect(state.collapsed).toBe(false);
+  });
+
+  it('restores an automatic collapse when the viewport widens', () => {
+    setWidth(390);
+    const state = createMockState({ collapsed: false });
+    applyPhoneCollapse(state);
+    setWidth(1280);
+    applyPhoneCollapse(state);
+    expect(state.collapsed).toBe(false);
+  });
+
+  it('leaves a user collapse alone when the viewport widens', () => {
+    setWidth(1280);
+    const state = createMockState({ collapsed: false });
+    applyPhoneCollapse(state);
+    state.collapsed = true;
+    setWidth(390);
+    applyPhoneCollapse(state);
+    setWidth(1280);
+    applyPhoneCollapse(state);
+    expect(state.collapsed).toBe(true);
   });
 });
 

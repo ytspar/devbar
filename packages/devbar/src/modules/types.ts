@@ -163,6 +163,10 @@ export interface DevBarState {
 
   // UI State
   collapsed: boolean;
+  /** Whether the last breakpoint check saw a phone-width viewport (undefined before the first check). */
+  narrowViewport?: boolean;
+  /** True while the bar is collapsed because the viewport became phone-width, not by the user. */
+  phoneAutoCollapsed?: boolean;
   compactMode: boolean;
   showSettingsPopover: boolean;
   lastDotPosition: { left: number; top: number; bottom: number } | null;

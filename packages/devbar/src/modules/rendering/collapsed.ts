@@ -40,6 +40,18 @@ export function renderCollapsed(state: DevBarState): void {
     posStyle = collapsedPositions[position] ?? collapsedPositions['bottom-left']!;
   }
 
+  // On a phone the button is a 44px tap target in the corner, clear of page content.
+  const phone = state.narrowViewport === true;
+  const size = phone ? 44 : 26;
+  if (phone) {
+    const isTop = position.startsWith('top');
+    const isRight = position.endsWith('right');
+    posStyle = {
+      ...(isTop ? { top: '12px' } : { bottom: '12px' }),
+      ...(isRight ? { right: '12px' } : { left: '12px' }),
+    };
+  }
+
   const wrapper = state.container;
   wrapper.className = 'devbar-collapse';
 
@@ -63,16 +75,26 @@ export function renderCollapsed(state: DevBarState): void {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '26px',
-    height: '26px',
+    width: `${size}px`,
+    height: `${size}px`,
     boxSizing: 'border-box',
     animation: 'devbar-collapse 150ms ease-out, devbar-collapsed-pulse 2s ease-in-out 0.2s 3',
   });
 
+  wrapper.setAttribute('role', 'button');
+  wrapper.setAttribute('aria-label', 'Expand DevBar');
   wrapper.onclick = () => {
     state.collapsed = false;
+    state.phoneAutoCollapsed = false;
     state.debug.state('Expanded DevBar');
     state.render();
+  };
+  wrapper.tabIndex = 0;
+  wrapper.onkeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      wrapper.click();
+    }
   };
 
   // Create inner container for dot + chevron

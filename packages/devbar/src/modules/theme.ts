@@ -10,6 +10,34 @@ import type { DevBarState } from './types.js';
 
 export const RESPONSIVE_COMPACT_MAX_WIDTH = 860;
 
+/** At or below this width (phones) the bar starts collapsed to its small button. */
+export const PHONE_COLLAPSE_MAX_WIDTH = 640;
+
+export function isPhoneViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth <= PHONE_COLLAPSE_MAX_WIDTH;
+}
+
+/**
+ * Collapse the bar when the viewport becomes phone-width, and restore it when the
+ * viewport widens again if the collapse was automatic. Acts only when the width
+ * crosses the threshold, so a user who expands the bar on a phone keeps it open.
+ */
+export function applyPhoneCollapse(state: DevBarState): void {
+  const narrow = isPhoneViewport();
+  if (narrow === state.narrowViewport) return;
+  state.narrowViewport = narrow;
+  if (narrow && !state.collapsed) {
+    state.collapsed = true;
+    state.phoneAutoCollapsed = true;
+    state.debug.state('Collapsed DevBar for a phone-width viewport');
+  } else if (!narrow && state.phoneAutoCollapsed) {
+    state.collapsed = false;
+    state.phoneAutoCollapsed = false;
+    state.debug.state('Restored DevBar for a wider viewport');
+  }
+}
+
 export function resolveCompactModeForViewport(compactMode: boolean): boolean {
   if (compactMode) return true;
   if (typeof window === 'undefined') return false;

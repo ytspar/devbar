@@ -89,6 +89,15 @@ describe('renderCollapsed', () => {
     expect(state.container!.style.borderRadius).toBe('50%');
   });
 
+  it('renders a 44px button in the corner on a phone-width viewport', () => {
+    const state = createMockState({ narrowViewport: true });
+    renderCollapsed(state);
+    expect(state.container!.style.width).toBe('44px');
+    expect(state.container!.style.height).toBe('44px');
+    expect(state.container!.getAttribute('role')).toBe('button');
+    expect(state.container!.getAttribute('aria-label')).toBe('Expand DevBar');
+  });
+
   it('applies accent color as border and text color', () => {
     const state = createMockState();
     renderCollapsed(state);

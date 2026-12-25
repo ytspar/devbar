@@ -146,6 +146,8 @@ export class GlobalDevBar {
   // DEV-4521 — remote `exec-js` is OFF by default (unauthenticated RCE otherwise).
   allowRemoteExec = false;
   collapsed = false;
+  narrowViewport: boolean | undefined = undefined;
+  phoneAutoCollapsed = false;
   capturing = false;
   copiedToClipboard = false;
   copiedPath = false;

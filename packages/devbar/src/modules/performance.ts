@@ -6,6 +6,7 @@
  */
 
 import { TAILWIND_BREAKPOINTS } from '../constants.js';
+import { applyPhoneCollapse } from './theme.js';
 import type { DevBarState } from './types.js';
 
 /**
@@ -31,6 +32,7 @@ export function setupBreakpointDetection(state: DevBarState): void {
       tailwindBreakpoint,
       dimensions: `${width}x${height}`,
     };
+    applyPhoneCollapse(state);
     state.render();
   };
 

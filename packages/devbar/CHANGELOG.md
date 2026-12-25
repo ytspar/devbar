@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.0](https://github.com/ytspar/devbar/compare/devbar-v1.19.0...devbar-v1.20.0) (2026-12-25)
+
+
+### Features
+
+* **devbar:** collapse to a small button on phone-width screens ([#51](https://github.com/ytspar/devbar/issues/51)) ([26f19c3](https://github.com/ytspar/devbar/commit/26f19c3796a351fa6bb081209dc407e8d61286e2))
+
 ## [1.19.0](https://github.com/ytspar/devbar/compare/devbar-v1.18.4...devbar-v1.19.0) (2026-12-24)
 
 
